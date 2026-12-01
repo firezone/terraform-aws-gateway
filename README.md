@@ -93,12 +93,25 @@ sizing and architecture recommendations.
 
 ## Upgrading and instance replacement
 
-The Firezone token and other settings are passed via `user_data`, so changing
-`firezone_version`, tokens, or logging settings **replaces the instances**.
-This is safe for connectivity as long as other Gateways in the Site remain
-online, but plan for it in production: Terraform may replace all instances in
-parallel. Pinning `firezone_version`
-(rather than `latest`) keeps replacements reproducible.
+Each instance installs the latest Gateway release when it is created. The
+module does not pin a version.
+
+To upgrade, replace the instances one at a time so the other Gateways in the
+Site keep serving traffic:
+
+```bash
+terraform apply -replace='module.gateway.aws_instance.gateway[0]'
+# Wait for the new Gateway to come online in the admin portal, then:
+terraform apply -replace='module.gateway.aws_instance.gateway[1]'
+```
+
+You can also upgrade a running instance in place with the
+[systemd upgrade steps](https://www.firezone.dev/kb/maintain/upgrading).
+
+The token and other settings are passed via `user_data`, so changing tokens or
+logging settings replaces every instance in the same apply. Each new instance
+is created before its old one is destroyed. With a single-owner token, the new
+Gateway retries until the old one disconnects.
 
 ## Inputs
 
@@ -113,13 +126,12 @@ parallel. Pinning `firezone_version`
 | `firezone_token` | A multi-owner Firezone token shared by all Gateway instances (legacy). Mutually exclusive with `firezone_tokens`. | `string` | `null` | one of |
 | `replicas` | The number of Gateway instances to deploy when using `firezone_token` (legacy). Must not be set with `firezone_tokens`. | `number` | `3` | no |
 | `instance_type` | The instance type. Gateways are lightweight; see [sizing recommendations](https://www.firezone.dev/kb/deploy/gateways#sizing-recommendations). | `string` | `"t3.nano"` | no |
-| `firezone_version` | The Gateway version to deploy. | `string` | `"latest"` | no |
 | `firezone_api_url` | The Firezone API URL. | `string` | `"wss://api.firezone.dev"` | no |
 | `attach_public_ips` | Whether to attach public IPs to the instances. | `bool` | `true` | no |
 | `aws_eip_ids` | Elastic IP ids to attach to the instances. Must be the same length as `replicas` if provided. | `list(string)` | `[]` | no |
 | `log_level` | Sets `RUST_LOG` for the Gateway process. | `string` | `"info"` | no |
 | `log_format` | Sets `FIREZONE_LOG_FORMAT`. Either `human` or `json`. | `string` | `"human"` | no |
-| `enable_flow_logs` | Sets `FIREZONE_FLOW_LOGS=true` for the Gateway when enabled. | `bool` | `false` | no |
+| `enable_flow_logs` | Sets `FIREZONE_FLOW_LOGS=true` for the Gateway through a systemd drop-in. | `bool` | `false` | no |
 | `extra_tags` | Extra tags for the instances. | `map(string)` | `{}` | no |
 
 ## Outputs
