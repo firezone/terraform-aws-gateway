@@ -1,10 +1,9 @@
 # Firezone Gateway module for AWS
 
 Deploys one or more [Firezone](https://www.firezone.dev) Gateways as EC2
-instances in an existing VPC. Each instance installs the Gateway on first boot
-using the official
-[systemd install script](https://github.com/firezone/firezone/blob/main/scripts/gateway-systemd-install.sh)
-and registers itself with your Firezone account.
+instances in an existing VPC. Each instance installs the `firezone-gateway`
+package from the Firezone APT repository on first boot and registers itself
+with your Firezone account.
 
 ## Prerequisites
 
@@ -93,12 +92,24 @@ sizing and architecture recommendations.
 
 ## Upgrading and instance replacement
 
-The Firezone token and other settings are passed via `user_data`, so changing
-`firezone_version`, tokens, or logging settings **replaces the instances**.
-This is safe for connectivity as long as other Gateways in the Site remain
-online, but plan for it in production: Terraform may replace all instances in
-parallel. Pinning `firezone_version`
-(rather than `latest`) keeps replacements reproducible.
+Set `firezone_version` to the Gateway version you want, for example `"1.6.5"`.
+With the default `"latest"`, each instance installs the newest release at the
+time it is created.
+
+To upgrade, change `firezone_version` and run `terraform apply`. The token and
+settings are passed via `user_data`, so changing `firezone_version`, tokens, or
+logging settings replaces the instances. Each new instance is created before
+its old one is destroyed. With a single-owner token, the new Gateway retries
+until the old one disconnects. Terraform replaces all instances in the same
+apply, so to keep the other Gateways in the Site serving traffic, replace them
+one at a time with `-replace`:
+
+```bash
+terraform apply -replace='module.gateway.aws_instance.gateway[0]'
+```
+
+You can also upgrade a running instance in place with
+`sudo apt-get update && sudo apt-get install --only-upgrade firezone-gateway`.
 
 ## Inputs
 
@@ -112,14 +123,14 @@ parallel. Pinning `firezone_version`
 | `firezone_tokens` | A list of single-owner Firezone tokens, one per Gateway instance. One instance is deployed per token. Mutually exclusive with `firezone_token`. | `list(string)` | `null` | one of |
 | `firezone_token` | A multi-owner Firezone token shared by all Gateway instances (legacy). Mutually exclusive with `firezone_tokens`. | `string` | `null` | one of |
 | `replicas` | The number of Gateway instances to deploy when using `firezone_token` (legacy). Must not be set with `firezone_tokens`. | `number` | `3` | no |
+| `firezone_version` | The Gateway version to install from the Firezone APT repository, or `"latest"`. Changing it replaces the instances. | `string` | `"latest"` | no |
 | `instance_type` | The instance type. Gateways are lightweight; see [sizing recommendations](https://www.firezone.dev/kb/deploy/gateways#sizing-recommendations). | `string` | `"t3.nano"` | no |
-| `firezone_version` | The Gateway version to deploy. | `string` | `"latest"` | no |
 | `firezone_api_url` | The Firezone API URL. | `string` | `"wss://api.firezone.dev"` | no |
 | `attach_public_ips` | Whether to attach public IPs to the instances. | `bool` | `true` | no |
 | `aws_eip_ids` | Elastic IP ids to attach to the instances. Must be the same length as `replicas` if provided. | `list(string)` | `[]` | no |
 | `log_level` | Sets `RUST_LOG` for the Gateway process. | `string` | `"info"` | no |
 | `log_format` | Sets `FIREZONE_LOG_FORMAT`. Either `human` or `json`. | `string` | `"human"` | no |
-| `enable_flow_logs` | Sets `FIREZONE_FLOW_LOGS=true` for the Gateway when enabled. | `bool` | `false` | no |
+| `enable_flow_logs` | Sets `FIREZONE_FLOW_LOGS=true` for the Gateway. | `bool` | `false` | no |
 | `extra_tags` | Extra tags for the instances. | `map(string)` | `{}` | no |
 
 ## Outputs

@@ -54,8 +54,8 @@ module "gateway" {
   # Attach existing Elastic IPs. Length must match the number of Gateway instances if provided.
   aws_eip_ids = aws_eip.gateway[*].id
 
-  # Deploy a specific version of the Gateway. Generally, we recommend using the latest version.
-  # firezone_version    = "latest"
+  # Pin the Gateway version. Changing it replaces the instances.
+  # firezone_version    = "1.6.5"
 
   # Override the default API URL. This should almost never be needed.
   # firezone_api_url    = "wss://api.firezone.dev"
