@@ -1,10 +1,9 @@
 # Firezone Gateway module for AWS
 
 Deploys one or more [Firezone](https://www.firezone.dev) Gateways as EC2
-instances in an existing VPC. Each instance installs the Gateway on first boot
-using the official
-[systemd install script](https://github.com/firezone/firezone/blob/main/scripts/gateway-systemd-install.sh)
-and registers itself with your Firezone account.
+instances in an existing VPC. Each instance installs the `firezone-gateway`
+package from the Firezone APT repository on first boot and registers itself
+with your Firezone account.
 
 ## Prerequisites
 
@@ -93,25 +92,24 @@ sizing and architecture recommendations.
 
 ## Upgrading and instance replacement
 
-Each instance installs the latest Gateway release when it is created. The
-module does not pin a version.
+Set `firezone_version` to the Gateway version you want, for example `"1.6.5"`.
+With the default `"latest"`, each instance installs the newest release at the
+time it is created.
 
-To upgrade, replace the instances one at a time so the other Gateways in the
-Site keep serving traffic:
+To upgrade, change `firezone_version` and run `terraform apply`. The token and
+settings are passed via `user_data`, so changing `firezone_version`, tokens, or
+logging settings replaces the instances. Each new instance is created before
+its old one is destroyed. With a single-owner token, the new Gateway retries
+until the old one disconnects. Terraform replaces all instances in the same
+apply, so to keep the other Gateways in the Site serving traffic, replace them
+one at a time with `-replace`:
 
 ```bash
 terraform apply -replace='module.gateway.aws_instance.gateway[0]'
-# Wait for the new Gateway to come online in the admin portal, then:
-terraform apply -replace='module.gateway.aws_instance.gateway[1]'
 ```
 
-You can also upgrade a running instance in place with the
-[systemd upgrade steps](https://www.firezone.dev/kb/maintain/upgrading).
-
-The token and other settings are passed via `user_data`, so changing tokens or
-logging settings replaces every instance in the same apply. Each new instance
-is created before its old one is destroyed. With a single-owner token, the new
-Gateway retries until the old one disconnects.
+You can also upgrade a running instance in place with
+`sudo apt-get update && sudo apt-get install --only-upgrade firezone-gateway`.
 
 ## Inputs
 
@@ -125,13 +123,14 @@ Gateway retries until the old one disconnects.
 | `firezone_tokens` | A list of single-owner Firezone tokens, one per Gateway instance. One instance is deployed per token. Mutually exclusive with `firezone_token`. | `list(string)` | `null` | one of |
 | `firezone_token` | A multi-owner Firezone token shared by all Gateway instances (legacy). Mutually exclusive with `firezone_tokens`. | `string` | `null` | one of |
 | `replicas` | The number of Gateway instances to deploy when using `firezone_token` (legacy). Must not be set with `firezone_tokens`. | `number` | `3` | no |
+| `firezone_version` | The Gateway version to install from the Firezone APT repository, or `"latest"`. Changing it replaces the instances. | `string` | `"latest"` | no |
 | `instance_type` | The instance type. Gateways are lightweight; see [sizing recommendations](https://www.firezone.dev/kb/deploy/gateways#sizing-recommendations). | `string` | `"t3.nano"` | no |
 | `firezone_api_url` | The Firezone API URL. | `string` | `"wss://api.firezone.dev"` | no |
 | `attach_public_ips` | Whether to attach public IPs to the instances. | `bool` | `true` | no |
 | `aws_eip_ids` | Elastic IP ids to attach to the instances. Must be the same length as `replicas` if provided. | `list(string)` | `[]` | no |
 | `log_level` | Sets `RUST_LOG` for the Gateway process. | `string` | `"info"` | no |
 | `log_format` | Sets `FIREZONE_LOG_FORMAT`. Either `human` or `json`. | `string` | `"human"` | no |
-| `enable_flow_logs` | Sets `FIREZONE_FLOW_LOGS=true` for the Gateway through a systemd drop-in. | `bool` | `false` | no |
+| `enable_flow_logs` | Sets `FIREZONE_FLOW_LOGS=true` for the Gateway. | `bool` | `false` | no |
 | `extra_tags` | Extra tags for the instances. | `map(string)` | `{}` | no |
 
 ## Outputs

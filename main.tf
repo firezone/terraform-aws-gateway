@@ -19,28 +19,14 @@ resource "aws_instance" "gateway" {
   # user_data only runs on first boot, so replace the instance when it changes.
   user_data_replace_on_change = true
 
-  user_data = base64encode(<<-EOF
-  #!/bin/bash
-  set -e
-
-  export DEBIAN_FRONTEND=noninteractive
-  sudo apt-get update
-  sudo apt-get install -y curl iptables
-
-  export FIREZONE_TOKEN="${var.firezone_tokens != null ? var.firezone_tokens[count.index] : var.firezone_token}"
-  export FIREZONE_ID="$(head -c 32 /dev/urandom | sha256sum | cut -d' ' -f1)"
-  export FIREZONE_API_URL="${var.firezone_api_url}"
-  export FIREZONE_LOG_FORMAT="${var.log_format}"
-%{if var.enable_flow_logs~}
-  # A drop-in keeps this setting when the install script rewrites the unit.
-  mkdir -p /etc/systemd/system/firezone-gateway.service.d
-  printf '[Service]\nEnvironment="FIREZONE_FLOW_LOGS=true"\n' > /etc/systemd/system/firezone-gateway.service.d/flow-logs.conf
-%{endif~}
-  export RUST_LOG="${var.log_level}"
-  bash <(curl -fsSL https://raw.githubusercontent.com/firezone/firezone/main/scripts/gateway-systemd-install.sh)
-
-  EOF
-  )
+  user_data = base64encode(templatefile("${path.module}/templates/user-data.sh", {
+    firezone_package = var.firezone_version == "latest" ? "firezone-gateway" : "firezone-gateway=${var.firezone_version}"
+    firezone_token   = var.firezone_tokens != null ? var.firezone_tokens[count.index] : var.firezone_token
+    firezone_api_url = var.firezone_api_url
+    log_format       = var.log_format
+    log_level        = var.log_level
+    enable_flow_logs = var.enable_flow_logs
+  }))
 
   tags = merge({
     Name = "firezone-gateway-instance"
