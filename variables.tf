@@ -133,3 +133,14 @@ variable "additional_startup_commands" {
     error_message = "additional_startup_commands cannot contain empty commands."
   }
 }
+
+variable "auto_upgrade_schedule" {
+  description = "When to upgrade the Gateway package from the Firezone APT repository in place, as a systemd OnCalendar expression such as \"minutely\", \"hourly\" or \"*-*-* 03:00:00\". Requires firezone_version = \"latest\". The Gateway is not upgraded in place when this is null. Changing it replaces the instances."
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.auto_upgrade_schedule == null ? true : can(regex("^[^\\n'\"]+$", var.auto_upgrade_schedule))
+    error_message = "auto_upgrade_schedule must be a single-line systemd OnCalendar expression without quotes."
+  }
+}

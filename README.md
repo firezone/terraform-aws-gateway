@@ -125,6 +125,7 @@ You can also upgrade a running instance in place with
 | `replicas` | The number of Gateway instances to deploy when using `firezone_token` (legacy). Must not be set with `firezone_tokens`. | `number` | `3` | no |
 | `firezone_version` | The Gateway version to install from the Firezone APT repository, or `"latest"`. Changing it replaces the instances. | `string` | `"latest"` | no |
 | `instance_type` | The instance type. Gateways are lightweight; see [sizing recommendations](https://www.firezone.dev/kb/deploy/gateways#sizing-recommendations). | `string` | `"t3.nano"` | no |
+| `auto_upgrade_schedule` | When to upgrade the Gateway package from the Firezone APT repository in place, as a systemd `OnCalendar` expression such as `"minutely"` or `"*-*-* 03:00:00"`. Requires `firezone_version = "latest"`. No in-place upgrades when `null`. Changing it replaces the instances. | `string` | `null` | no |
 | `firezone_apt_distribution` | The Firezone APT repository distribution: `"stable"` for released versions, or `"preview"` for builds that are not released yet. Changing it replaces the instances. | `string` | `"stable"` | no |
 | `firezone_api_url` | The Firezone API URL. | `string` | `"wss://api.firezone.dev"` | no |
 | `attach_public_ips` | Whether to attach public IPs to the instances. | `bool` | `true` | no |
