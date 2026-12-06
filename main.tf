@@ -1,3 +1,18 @@
+# Checked here, outside any count, so an empty token list can't skip them.
+data "aws_region" "current" {
+  lifecycle {
+    precondition {
+      condition     = (var.firezone_token != null) != (var.firezone_tokens != null)
+      error_message = "Exactly one of firezone_token (multi-owner) or firezone_tokens (single-owner, one per instance) must be set."
+    }
+
+    precondition {
+      condition     = var.firezone_tokens == null || var.replicas == null
+      error_message = "replicas cannot be set when firezone_tokens is used; the number of instances is determined by the length of the token list."
+    }
+  }
+}
+
 locals {
   # In single-owner mode the instance count comes from the token list;
   # in legacy multi-owner mode it comes from var.replicas (default 3).
@@ -35,16 +50,6 @@ resource "aws_instance" "gateway" {
   lifecycle {
     # The replacement retries until the old instance releases its token.
     create_before_destroy = true
-
-    precondition {
-      condition     = (var.firezone_token != null) != (var.firezone_tokens != null)
-      error_message = "Exactly one of firezone_token (multi-owner) or firezone_tokens (single-owner, one per instance) must be set."
-    }
-
-    precondition {
-      condition     = var.firezone_tokens == null || var.replicas == null
-      error_message = "replicas cannot be set when firezone_tokens is used; the number of instances is determined by the length of the token list."
-    }
   }
 }
 
