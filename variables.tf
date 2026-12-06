@@ -45,6 +45,18 @@ variable "firezone_version" {
   }
 }
 
+variable "firezone_apt_distribution" {
+  description = "The Firezone APT repository distribution to install the Gateway from: \"stable\" for released versions, or \"preview\" for builds that are not released yet. Changing it replaces the instances."
+  type        = string
+  nullable    = false
+  default     = "stable"
+
+  validation {
+    condition     = contains(["stable", "preview"], var.firezone_apt_distribution)
+    error_message = "firezone_apt_distribution must be \"stable\" or \"preview\"."
+  }
+}
+
 variable "firezone_api_url" {
   description = "The Firezone API URL"
   type        = string
@@ -108,4 +120,16 @@ variable "enable_flow_logs" {
   nullable    = false
   type        = bool
   default     = false
+}
+
+variable "additional_startup_commands" {
+  description = "Additional shell commands to run on each instance after the Gateway starts. Each list item is run in order. Changing it replaces the instances."
+  type        = list(string)
+  nullable    = false
+  default     = []
+
+  validation {
+    condition     = alltrue([for command in var.additional_startup_commands : trimspace(command) != ""])
+    error_message = "additional_startup_commands cannot contain empty commands."
+  }
 }

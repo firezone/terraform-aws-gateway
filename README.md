@@ -125,6 +125,7 @@ You can also upgrade a running instance in place with
 | `replicas` | The number of Gateway instances to deploy when using `firezone_token` (legacy). Must not be set with `firezone_tokens`. | `number` | `3` | no |
 | `firezone_version` | The Gateway version to install from the Firezone APT repository, or `"latest"`. Changing it replaces the instances. | `string` | `"latest"` | no |
 | `instance_type` | The instance type. Gateways are lightweight; see [sizing recommendations](https://www.firezone.dev/kb/deploy/gateways#sizing-recommendations). | `string` | `"t3.nano"` | no |
+| `firezone_apt_distribution` | The Firezone APT repository distribution: `"stable"` for released versions, or `"preview"` for builds that are not released yet. Changing it replaces the instances. | `string` | `"stable"` | no |
 | `firezone_api_url` | The Firezone API URL. | `string` | `"wss://api.firezone.dev"` | no |
 | `attach_public_ips` | Whether to attach public IPs to the instances. | `bool` | `true` | no |
 | `aws_eip_ids` | Elastic IP ids to attach to the instances. Must be the same length as `replicas` if provided. | `list(string)` | `[]` | no |
@@ -132,6 +133,7 @@ You can also upgrade a running instance in place with
 | `log_format` | Sets `FIREZONE_LOG_FORMAT`. Either `human` or `json`. | `string` | `"human"` | no |
 | `enable_flow_logs` | Sets `FIREZONE_FLOW_LOGS=true` for the Gateway. | `bool` | `false` | no |
 | `extra_tags` | Extra tags for the instances. | `map(string)` | `{}` | no |
+| `additional_startup_commands` | Additional shell commands to run on each instance after the Gateway starts. Changing it replaces the instances. | `list(string)` | `[]` | no |
 
 ## Outputs
 
