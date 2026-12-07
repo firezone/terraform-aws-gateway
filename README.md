@@ -111,6 +111,13 @@ terraform apply -replace='module.gateway.aws_instance.gateway[0]'
 You can also upgrade a running instance in place with
 `sudo apt-get update && sudo apt-get install --only-upgrade firezone-gateway`.
 
+## Telemetry
+
+The module sets `OTEL_RESOURCE_ATTRIBUTES` to
+`cloud.provider=aws,cloud.region=<region>`, so the Gateway's OpenTelemetry
+metrics carry the cloud and region. The Gateway sends crash reports unless
+`firezone_no_telemetry` is set.
+
 ## Inputs
 
 | Name | Description | Type | Default | Required |
@@ -133,6 +140,8 @@ You can also upgrade a running instance in place with
 | `log_level` | Sets `RUST_LOG` for the Gateway process. | `string` | `"info"` | no |
 | `log_format` | Sets `FIREZONE_LOG_FORMAT`. Either `human` or `json`. | `string` | `"human"` | no |
 | `enable_flow_logs` | Sets `FIREZONE_FLOW_LOGS=true` for the Gateway. | `bool` | `false` | no |
+| `firezone_no_telemetry` | Sets `FIREZONE_NO_TELEMETRY=true`, which turns off the Gateway's crash reporting. | `bool` | `false` | no |
+| `rust_backtrace` | Sets `RUST_BACKTRACE` for the Gateway process: `"0"`, `"1"` or `"full"`. | `string` | `null` | no |
 | `extra_tags` | Extra tags for the instances. | `map(string)` | `{}` | no |
 | `additional_startup_commands` | Additional shell commands to run on each instance after the Gateway starts. Changing it replaces the instances. | `list(string)` | `[]` | no |
 
