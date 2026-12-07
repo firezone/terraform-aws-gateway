@@ -46,6 +46,10 @@ resource "aws_instance" "gateway" {
     log_format       = var.log_format
     log_level        = var.log_level
     enable_flow_logs = var.enable_flow_logs
+    no_telemetry     = var.firezone_no_telemetry
+    rust_backtrace   = var.rust_backtrace
+
+    otel_resource_attributes = "cloud.provider=aws,cloud.region=${data.aws_region.current.region}"
 
     firezone_apt_distribution   = var.firezone_apt_distribution
     auto_upgrade_schedule       = var.auto_upgrade_schedule
