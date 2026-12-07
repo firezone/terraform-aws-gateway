@@ -10,6 +10,11 @@ data "aws_region" "current" {
       condition     = var.firezone_tokens == null || var.replicas == null
       error_message = "replicas cannot be set when firezone_tokens is used; the number of instances is determined by the length of the token list."
     }
+
+    precondition {
+      condition     = var.auto_upgrade_schedule == null || var.firezone_version == "latest"
+      error_message = "auto_upgrade_schedule keeps the Gateway on the newest version, so firezone_version must be \"latest\" when it is set."
+    }
   }
 }
 
@@ -43,6 +48,7 @@ resource "aws_instance" "gateway" {
     enable_flow_logs = var.enable_flow_logs
 
     firezone_apt_distribution   = var.firezone_apt_distribution
+    auto_upgrade_schedule       = var.auto_upgrade_schedule
     additional_startup_commands = var.additional_startup_commands
   }))
 
