@@ -111,6 +111,15 @@ terraform apply -replace='module.gateway.aws_instance.gateway[0]'
 You can also upgrade a running instance in place with
 `sudo apt-get update && sudo apt-get install --only-upgrade firezone-gateway`.
 
+## Host setup
+
+Besides the Gateway, each instance gets:
+
+- APT settings that wait for package locks held by other agents and retry failed downloads.
+- The `firezone-archive-keyring` package, which keeps the Firezone APT key current.
+- Bounded logs: the journal is capped at 256 MB, and rsyslog files rotate at 100 MB, checked every five minutes.
+- An optional swap file, set with `swap_size_gb`.
+
 ## Telemetry
 
 The module sets `OTEL_RESOURCE_ATTRIBUTES` to
@@ -143,6 +152,7 @@ metrics carry the cloud and region. The Gateway sends crash reports unless
 | `firezone_no_telemetry` | Sets `FIREZONE_NO_TELEMETRY=true`, which turns off the Gateway's crash reporting. | `bool` | `false` | no |
 | `rust_backtrace` | Sets `RUST_BACKTRACE` for the Gateway process: `"0"`, `"1"` or `"full"`. | `string` | `null` | no |
 | `extra_tags` | Extra tags for the instances. | `map(string)` | `{}` | no |
+| `swap_size_gb` | Size of the swap file in GB, or `0` for no swap. Changing it replaces the instances. | `number` | `0` | no |
 | `additional_startup_commands` | Additional shell commands to run on each instance after the Gateway starts. Changing it replaces the instances. | `list(string)` | `[]` | no |
 
 ## Outputs

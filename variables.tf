@@ -122,6 +122,18 @@ variable "enable_flow_logs" {
   default     = false
 }
 
+variable "swap_size_gb" {
+  description = "Size of the swap file in GB, or 0 for no swap. Changing it replaces the instances."
+  type        = number
+  nullable    = false
+  default     = 0
+
+  validation {
+    condition     = var.swap_size_gb >= 0 && floor(var.swap_size_gb) == var.swap_size_gb
+    error_message = "swap_size_gb must be a whole number of 0 or more."
+  }
+}
+
 variable "additional_startup_commands" {
   description = "Additional shell commands to run on each instance after the Gateway starts. Each list item is run in order. Changing it replaces the instances."
   type        = list(string)
