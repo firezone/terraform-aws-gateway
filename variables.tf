@@ -147,7 +147,7 @@ variable "additional_startup_commands" {
 }
 
 variable "auto_upgrade_schedule" {
-  description = "When to upgrade the Gateway package from the Firezone APT repository in place, as a systemd OnCalendar expression such as \"minutely\", \"hourly\" or \"*-*-* 03:00:00\". Requires firezone_version = \"latest\". The Gateway is not upgraded in place when this is null. Changing it replaces the instances."
+  description = "When to check for and install Gateway upgrades in place, as a systemd OnCalendar expression such as \"minutely\", \"hourly\" or \"*-*-* 03:00:00\". Requires firezone_version = \"latest\". The Gateway is not upgraded in place when this is null. Changing it replaces the instances."
   type        = string
   default     = null
 
